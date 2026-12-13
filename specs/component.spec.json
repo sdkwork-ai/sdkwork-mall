@@ -9,9 +9,15 @@
     "root": "sdkwork-mall",
     "domain": "commerce",
     "capability": "mall-application",
-    "languages": ["typescript", "react"],
+    "languages": [
+      "typescript",
+      "react"
+    ],
     "generated": false,
-    "manifests": ["package.json", "pnpm-workspace.yaml"]
+    "manifests": [
+      "package.json",
+      "pnpm-workspace.yaml"
+    ]
   },
   "canonicalSpecs": [
     {
@@ -43,6 +49,11 @@
       "file": "SECURITY_SPEC.md",
       "path": "../sdkwork-specs/SECURITY_SPEC.md",
       "purpose": "Frontend security and transport boundaries."
+    },
+    {
+      "file": "CERTIFICATE_SPEC.md",
+      "path": "../sdkwork-specs/CERTIFICATE_SPEC.md",
+      "purpose": "Certificate inventory, wildcard coverage key, issuance, renewal, and TLS serving rules."
     }
   ],
   "contracts": {
