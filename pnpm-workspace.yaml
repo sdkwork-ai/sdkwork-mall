@@ -182,3 +182,6 @@ catalog:
   tailwindcss-animate: ^1.0.7
   tsup: ^8.5.1
   zustand: ^5.0.12
+overrides:
+  react: 19.3.1
+  react-dom: 19.3.1
