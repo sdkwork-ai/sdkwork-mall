@@ -10,9 +10,9 @@ listen = ["80", "443 ssl"]
 serverName = ["mall.birdcoder.com"]
 
 [http.server.tls]
-certFile = "/etc/sdkwork/certs/mall.birdcoder.com/fullchain.pem"
-certKeyFile = "/etc/sdkwork/certs/mall.birdcoder.com/privkey.pem"
-chainFile = "/etc/sdkwork/certs/mall.birdcoder.com/chain.pem"
+certFile = "/etc/sdkwork/certs/birdcoder.com/fullchain.pem"
+certKeyFile = "/etc/sdkwork/certs/birdcoder.com/privkey.pem"
+chainFile = "/etc/sdkwork/certs/birdcoder.com/chain.pem"
 protocols = ["TLSv1.2", "TLSv1.3"]
 
 [[http.server.location]]
