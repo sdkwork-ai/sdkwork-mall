@@ -2,9 +2,7 @@ import {
   formatSdkworkAccountPoints as formatSdkworkPoints,
   hasSdkworkAccountSession,
 } from "@sdkwork/account-service";
-import {
-  formatSdkworkPaymentCurrencyCny as formatSdkworkCurrencyCny,
-} from "@sdkwork/payment-service";
+import { formatMoney } from "@sdkwork/utils/money";
 import {
   createBillingRouteIntent,
   createSdkworkBillingService,
@@ -51,6 +49,13 @@ import {
   type SdkworkPricingMessages,
   type SdkworkPricingMessagesOverrides,
 } from "./pricing-copy";
+
+export function formatSdkworkPricingCurrencyCny(
+  value: number | null | undefined,
+  language = "en-US",
+): string {
+  return formatMoney(value, { currency: "CNY", locale: language, mode: "symbol" }) ?? "--";
+}
 
 export interface CreateSdkworkPricingServiceOptions {
   billingService?: Partial<Pick<SdkworkBillingService, "getDashboard" | "getEmptyDashboard">>;
@@ -378,7 +383,7 @@ function buildRechargePlan(
   billingPosture: SdkworkBillingPosture,
 ): SdkworkPricingPlan {
   const seatLimit = 1;
-  const formattedPrice = formatSdkworkCurrencyCny(rechargePackage.priceCny);
+  const formattedPrice = formatSdkworkPricingCurrencyCny(rechargePackage.priceCny);
 
   return {
     action: createSdkworkCommercialAction({
@@ -448,7 +453,7 @@ function buildSubscriptionPlans(
       ? copy.service.includedAnnualQuota
       : copy.service.includedMonthlyQuota;
     const invoiceReady = isInvoiceReady(serviceTier, cadence, "subscription");
-    const formattedPrice = formatSdkworkCurrencyCny(plan.priceCny);
+    const formattedPrice = formatSdkworkPricingCurrencyCny(plan.priceCny);
     const actionLabel = isCurrent
       ? copy.service.actionRenewCurrentPlan
       : isMember

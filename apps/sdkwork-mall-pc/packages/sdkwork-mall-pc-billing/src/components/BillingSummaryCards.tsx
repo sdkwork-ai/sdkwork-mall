@@ -4,8 +4,8 @@ import {
   ShieldAlert,
   Wallet,
 } from "lucide-react";
-import { formatSdkworkPaymentCurrencyCny as formatSdkworkCurrencyCny } from "@sdkwork/payment-service";
 import {
+  formatSdkworkBillingCurrencyCny as formatSdkworkCurrencyCny,
   type SdkworkBillingDigest,
   type SdkworkBillingPosture,
 } from "../billing";

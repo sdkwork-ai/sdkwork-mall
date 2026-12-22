@@ -315,6 +315,13 @@ function createZeroBreakdowns(): Record<SdkworkBillingBreakdownKey, SdkworkBilli
   };
 }
 
+export function formatSdkworkBillingCurrencyCny(
+  value: number | null | undefined,
+  language = "en-US",
+): string {
+  return formatMoney(value, { currency: "CNY", locale: language, mode: "symbol" }) ?? "--";
+}
+
 function formatBillingValue(value: number, locale?: string | null): string {
   return (
     formatMoney(roundCurrency(value), {

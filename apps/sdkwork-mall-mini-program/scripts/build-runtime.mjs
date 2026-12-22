@@ -32,18 +32,45 @@ function argValue(name) {
 const deploymentProfile = argValue("--deployment-profile") || "cloud";
 const environment = argValue("--environment") || "development";
 const profile = argValue("--profile") || `${deploymentProfile}.${environment}`;
+// Online-dev (`pnpm prod --architecture mini-program`) hands in a generated
+// overlay and a private output path. The committed profile and its generated
+// EnvConfig stay untouched for that session.
+const runtimeConfig = argValue("--runtime-config");
+const outputArg = argValue("--output");
 if (!/^(?:standalone|cloud)\.(?:development|test|staging|demo|production)$/u.test(profile)) {
   console.error(`[mall-mp] invalid profile "${profile}" (expected <standalone|cloud>.<environment>)`);
   process.exit(1);
 }
 
-const profilePath = path.join(appRoot, "config", "mini-program", `runtime-env.${profile}.json`);
+const profilePath = runtimeConfig
+  ? path.resolve(appRoot, runtimeConfig)
+  : path.join(appRoot, "config", "mini-program", `runtime-env.${profile}.json`);
 if (!existsSync(profilePath)) {
   console.error(
     `[mall-mp] profile ${profile} is missing: ${path.relative(appRoot, profilePath)}.\n` +
       "Run `pnpm workflow:materialize-client-env` from the repository root first.",
   );
   process.exit(1);
+}
+if (runtimeConfig) {
+  let values;
+  try {
+    values = JSON.parse(readFileSync(profilePath, "utf8").replace(/^\uFEFF/u, ""));
+  } catch (error) {
+    console.error(`[mall-mp] runtime overlay is not valid JSON: ${path.relative(appRoot, profilePath)} (${error.message})`);
+    process.exit(1);
+  }
+  if (
+    values.SDKWORK_PROFILE_ID !== profile
+    || values.SDKWORK_DEPLOYMENT_PROFILE !== "cloud"
+    || values.SDKWORK_ENVIRONMENT !== "production"
+  ) {
+    console.error(
+      `[mall-mp] online-dev overlay must declare cloud.production, got `
+      + `${values.SDKWORK_PROFILE_ID ?? "<missing>"}/${values.SDKWORK_DEPLOYMENT_PROFILE ?? "<missing>"}/${values.SDKWORK_ENVIRONMENT ?? "<missing>"}.`,
+    );
+    process.exit(1);
+  }
 }
 const generator = path.join(specsRoot, "tools", "generate-app-env-config.mjs");
 if (!existsSync(generator)) {
@@ -52,7 +79,10 @@ if (!existsSync(generator)) {
 }
 
 const check = args.includes("--check");
-mkdirSync(path.join(appRoot, "src", "bootstrap"), { recursive: true });
+const outputPath = runtimeConfig
+  ? path.resolve(appRoot, outputArg || path.join(".sdkwork", "tmp", "online-dev", "mini-program", "runtime-env.generated.ts"))
+  : path.join(appRoot, "src", "bootstrap", "runtime-env.generated.ts");
+mkdirSync(path.dirname(outputPath), { recursive: true });
 execFileSync(
   process.execPath,
   [
@@ -60,12 +90,21 @@ execFileSync(
     "--root", appRoot,
     "--profile", profile,
     "--format", "typescript",
-    "--output", "src/bootstrap/runtime-env.generated.ts",
+    "--output", outputPath,
+    ...(runtimeConfig ? ["--input", profilePath] : []),
     "--app-id", appId,
     ...(check ? ["--check"] : []),
   ],
   { stdio: "inherit" },
 );
+
+if (runtimeConfig) {
+  console.log(
+    `[mall-mp] EnvConfig projected for ${profile} into ${path.relative(appRoot, outputPath)} (app id ${appId}); `
+    + "the committed profile and generated module were not modified.",
+  );
+  process.exit(0);
+}
 
 // WeChat compiles a JSON import into `require("./runtime-env.json")`/the
 // module id `runtime-env.json.js`. An older compiled bundle keeps reading this

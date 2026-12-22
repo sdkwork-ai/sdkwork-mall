@@ -18,6 +18,7 @@ Mall consumes T1 domain service packages (`@sdkwork/account-service`, `@sdkwork/
 
 - Manifest: `apps/sdkwork-mall-pc/agent.app.config.json`
 - Dev: `pnpm dev`
+- Online debug: `pnpm prod -- --oem-domain birdcoder.com` (see [docs/online-dev-contract.md](docs/online-dev-contract.md))
 - Build: `pnpm build`
 - Verify: `pnpm verify`
 

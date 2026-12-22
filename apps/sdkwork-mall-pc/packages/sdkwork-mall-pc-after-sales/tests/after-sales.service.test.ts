@@ -7,6 +7,7 @@ import {
 import {
   createEmptyAfterSalesForm,
   createMallAfterSalesRequest,
+  formatAfterSalesCurrencyCny,
   listMallAfterSalesRows,
   loadMallAfterSalesOrderContext,
   revokeMallAfterSalesRequest,
@@ -32,6 +33,11 @@ function usePort(overrides: Partial<SdkworkAfterSalesRemotePort> = {}): SdkworkA
 describe("sdkwork-mall-pc-after-sales service", () => {
   afterEach(() => {
     configureSdkworkAfterSalesRemotePort(null);
+  });
+
+  it("formats major-unit CNY amounts without converting them to minor units", () => {
+    expect(formatAfterSalesCurrencyCny(199)).toBe("¥199.00");
+    expect(formatAfterSalesCurrencyCny(null)).toBe("--");
   });
 
   it("loads the order context with tolerant amount mapping", async () => {

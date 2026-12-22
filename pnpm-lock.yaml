@@ -2423,7 +2423,11 @@ importers:
 
   apps/sdkwork-mall-pc/packages/sdkwork-mall-pc-admin-shops: {}
 
-  apps/sdkwork-mall-pc/packages/sdkwork-mall-pc-after-sales: {}
+  apps/sdkwork-mall-pc/packages/sdkwork-mall-pc-after-sales:
+    dependencies:
+      '@sdkwork/utils':
+        specifier: workspace:*
+        version: link:../../../../../sdkwork-utils/packages/sdkwork-utils-typescript
 
   apps/sdkwork-mall-pc/packages/sdkwork-mall-pc-billing:
     dependencies:
@@ -2431,7 +2435,11 @@ importers:
         specifier: workspace:*
         version: link:../../../../../sdkwork-utils/packages/sdkwork-utils-typescript
 
-  apps/sdkwork-mall-pc/packages/sdkwork-mall-pc-cart: {}
+  apps/sdkwork-mall-pc/packages/sdkwork-mall-pc-cart:
+    dependencies:
+      '@sdkwork/utils':
+        specifier: workspace:*
+        version: link:../../../../../sdkwork-utils/packages/sdkwork-utils-typescript
 
   apps/sdkwork-mall-pc/packages/sdkwork-mall-pc-catalog:
     dependencies:
@@ -2447,6 +2455,9 @@ importers:
       '@sdkwork/mall-pc-core':
         specifier: workspace:*
         version: link:../sdkwork-mall-pc-core
+      '@sdkwork/utils':
+        specifier: workspace:*
+        version: link:../../../../../sdkwork-utils/packages/sdkwork-utils-typescript
 
   apps/sdkwork-mall-pc/packages/sdkwork-mall-pc-cms: {}
 
@@ -2514,6 +2525,9 @@ importers:
       '@sdkwork/mall-pc-core':
         specifier: workspace:*
         version: link:../sdkwork-mall-pc-core
+      '@sdkwork/utils':
+        specifier: workspace:*
+        version: link:../../../../../sdkwork-utils/packages/sdkwork-utils-typescript
 
   apps/sdkwork-mall-pc/packages/sdkwork-mall-pc-membership:
     dependencies:
@@ -2570,6 +2584,9 @@ importers:
       '@sdkwork/mall-pc-core':
         specifier: workspace:*
         version: link:../sdkwork-mall-pc-core
+      '@sdkwork/utils':
+        specifier: workspace:*
+        version: link:../../../../../sdkwork-utils/packages/sdkwork-utils-typescript
 
   apps/sdkwork-mall-pc/packages/sdkwork-mall-pc-points:
     dependencies:
@@ -2591,6 +2608,9 @@ importers:
       '@sdkwork/mall-pc-core':
         specifier: workspace:*
         version: link:../sdkwork-mall-pc-core
+      '@sdkwork/utils':
+        specifier: workspace:*
+        version: link:../../../../../sdkwork-utils/packages/sdkwork-utils-typescript
 
   apps/sdkwork-mall-pc/packages/sdkwork-mall-pc-reviews: {}
 

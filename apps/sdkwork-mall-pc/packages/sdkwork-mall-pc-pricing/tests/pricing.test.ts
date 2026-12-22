@@ -40,6 +40,11 @@ function createPlan(overrides: Partial<SdkworkPricingPlan> = {}): SdkworkPricing
 }
 
 describe("sdkwork-mall-pc-pricing headless contract", () => {
+  it("formats major-unit CNY amounts without converting them to minor units", () => {
+    expect(pricingModule.formatSdkworkPricingCurrencyCny(199)).toBe("¥199.00");
+    expect(pricingModule.formatSdkworkPricingCurrencyCny(null)).toBe("--");
+  });
+
   it("creates manifests, route intents, sorted plans, digests, and a public baseline catalog", () => {
     const {
       createEmptySdkworkPricingCatalog,

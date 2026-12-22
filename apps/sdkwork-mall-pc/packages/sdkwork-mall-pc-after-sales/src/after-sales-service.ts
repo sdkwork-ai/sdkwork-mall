@@ -1,7 +1,5 @@
-import {
-  formatSdkworkPaymentCurrencyCny,
-  unwrapSdkworkPaymentResponse,
-} from "@sdkwork/payment-service";
+import { formatMoney } from "@sdkwork/utils/money";
+import { unwrapSdkworkPaymentResponse } from "@sdkwork/payment-service";
 
 import { getSdkworkAfterSalesRemotePort } from "./after-sales-remote-port";
 
@@ -83,7 +81,7 @@ export const TYPE_LABELS: Record<AfterSalesType, string> = {
 };
 
 export function formatAfterSalesCurrencyCny(value: number | null | undefined): string {
-  return formatSdkworkPaymentCurrencyCny(value);
+  return formatMoney(value, { currency: "CNY", locale: "en-US", mode: "symbol" }) ?? "--";
 }
 
 export function createEmptyAfterSalesForm(): AfterSalesFormState {

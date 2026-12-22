@@ -11,7 +11,7 @@ import {
   LoadingBlock,
   StatusNotice,
 } from "@sdkwork/ui-pc-react";
-import { formatSdkworkPaymentCurrencyCny as formatSdkworkCurrencyCny } from "@sdkwork/payment-service";
+import { formatSdkworkPricingCurrencyCny as formatSdkworkCurrencyCny } from "../pricing-service";
 import type { SdkworkPricingMessagesOverrides } from "../pricing-copy";
 import type { SdkworkPricingController } from "../pricing-controller";
 import {

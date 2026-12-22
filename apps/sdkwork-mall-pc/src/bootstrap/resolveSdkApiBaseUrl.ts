@@ -2,6 +2,8 @@ import {readRuntimeEnv, resolveBaseUrlWithAlignProtocol} from "@sdkwork/sdk-comm
 
 /** Single shared API base-url key resolved through `@sdkwork/sdk-common`. */
 const SDKWORK_API_BASE_URL_ENV_KEY = "SDKWORK_API_BASE_URL";
+/** Online-dev session base pinned by the `pnpm prod` launcher. */
+const SDKWORK_ONLINE_DEV_API_BASE_URL_ENV_KEY = "SDKWORK_ONLINE_DEV_API_BASE_URL";
 
 /**
  * Resolve the shared SDK API base url through `@sdkwork/sdk-common`.
@@ -18,6 +20,14 @@ const SDKWORK_API_BASE_URL_ENV_KEY = "SDKWORK_API_BASE_URL";
  * current page location.
  */
 export function resolveSharedSdkApiBaseUrl(): string | undefined {
+  const onlineDevBaseUrl = readRuntimeEnv(SDKWORK_ONLINE_DEV_API_BASE_URL_ENV_KEY)?.trim();
+  if (onlineDevBaseUrl && /^https?:\/\//u.test(onlineDevBaseUrl)) {
+    // `pnpm prod` serves a local document whose base must target either the
+    // selected deployed edge or the local renderer (same-origin fan-out). The
+    // generic resolver derives a local gateway from a loopback hostname, so the
+    // session pins its effective base explicitly instead.
+    return onlineDevBaseUrl.replace(/\/+$/u, "");
+  }
   if (!readRuntimeEnv(SDKWORK_API_BASE_URL_ENV_KEY)) {
     return undefined;
   }

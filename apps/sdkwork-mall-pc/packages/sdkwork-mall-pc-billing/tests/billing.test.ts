@@ -2,6 +2,11 @@ import { describe, expect, it } from "vitest";
 import * as billingModule from "../src";
 
 describe("sdkwork-mall-pc-billing headless contract", () => {
+  it("formats major-unit CNY amounts without converting them to minor units", () => {
+    expect(billingModule.formatSdkworkBillingCurrencyCny(199)).toBe("¥199.00");
+    expect(billingModule.formatSdkworkBillingCurrencyCny(null)).toBe("--");
+  });
+
   it("creates reusable manifests, route intents, budget policy, usage summaries, and posture evaluation", () => {
     const {
       billingPackageMeta,

@@ -36,6 +36,7 @@
     "@sdkwork/mall-pc-pricing": "workspace:*",
     "@sdkwork/mall-pc-subscription": "workspace:*",
     "@sdkwork/ui-pc-react": "workspace:*",
+    "@sdkwork/utils": "workspace:*",
     "@sdkwork/mall-pc-wallet": "workspace:*",
     "react": ">=18.2.0 <20.0.0",
     "react-dom": ">=18.2.0 <20.0.0"
@@ -89,6 +90,7 @@
     "status": "ready"
   },
   "dependencies": {
-    "@sdkwork/mall-pc-core": "workspace:*"
+    "@sdkwork/mall-pc-core": "workspace:*",
+    "@sdkwork/utils": "workspace:*"
   }
 }

@@ -11,8 +11,10 @@ import {
   LoadingBlock,
   StatusNotice,
 } from "@sdkwork/ui-pc-react";
-import { formatSdkworkPaymentCurrencyCny as formatSdkworkCurrencyCny } from "@sdkwork/payment-service";
-import type { SdkworkBillingBreakdownKey } from "../billing";
+import {
+  formatSdkworkBillingCurrencyCny as formatSdkworkCurrencyCny,
+  type SdkworkBillingBreakdownKey,
+} from "../billing";
 import type { SdkworkBillingMessagesOverrides } from "../billing-copy";
 import type { SdkworkBillingController } from "../billing-controller";
 import {

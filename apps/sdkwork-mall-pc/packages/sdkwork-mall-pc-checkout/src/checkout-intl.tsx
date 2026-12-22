@@ -4,13 +4,21 @@ import {
   useMemo,
   type PropsWithChildren,
 } from "react";
-import { formatSdkworkPaymentCurrencyCny as formatSdkworkCurrencyCny } from "@sdkwork/payment-service";
+import { formatMoney } from "@sdkwork/utils/money";
 import {
   createSdkworkCheckoutMessages,
   normalizeSdkworkCheckoutLocale,
   type SdkworkCheckoutMessages,
   type SdkworkCheckoutMessagesOverrides,
 } from "./checkout-copy";
+
+function formatSdkworkCurrencyCny(
+  value: number | null | undefined,
+  language = "en-US",
+): string {
+  return formatMoney(value, { currency: "CNY", locale: language, mode: "symbol" }) ?? "--";
+}
+
 type SdkworkCheckoutMessageFilter = keyof SdkworkCheckoutMessages["filters"];
 
 export interface SdkworkCheckoutIntlValue {

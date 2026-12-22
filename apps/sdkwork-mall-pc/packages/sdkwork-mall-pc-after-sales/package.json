@@ -25,6 +25,7 @@
     "@sdkwork/mall-pc-core": "workspace:*",
     "@sdkwork/payment-service": "workspace:*",
     "@sdkwork/ui-pc-react": "workspace:*",
+    "@sdkwork/utils": "workspace:*",
     "react": ">=18.2.0 <20.0.0"
   },
   "sdkwork": {
@@ -33,5 +34,8 @@
     "domain": "commerce",
     "capability": "after-sales",
     "status": "ready"
+  },
+  "dependencies": {
+    "@sdkwork/utils": "workspace:*"
   }
 }

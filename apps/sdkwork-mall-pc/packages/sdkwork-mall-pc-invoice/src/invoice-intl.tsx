@@ -4,7 +4,7 @@ import {
   useMemo,
   type PropsWithChildren,
 } from "react";
-import { formatSdkworkPaymentCurrencyCny as formatSdkworkCurrencyCny } from "@sdkwork/payment-service";
+import { formatMoney } from "@sdkwork/utils/money";
 import type {
   SdkworkInvoiceFilter,
   SdkworkInvoiceStatus,
@@ -15,6 +15,13 @@ import {
   type SdkworkInvoiceMessages,
   type SdkworkInvoiceMessagesOverrides,
 } from "./invoice-copy";
+
+function formatSdkworkCurrencyCny(
+  value: number | null | undefined,
+  language = "en-US",
+): string {
+  return formatMoney(value, { currency: "CNY", locale: language, mode: "symbol" }) ?? "--";
+}
 
 export interface SdkworkInvoiceIntlValue {
   copy: SdkworkInvoiceMessages;

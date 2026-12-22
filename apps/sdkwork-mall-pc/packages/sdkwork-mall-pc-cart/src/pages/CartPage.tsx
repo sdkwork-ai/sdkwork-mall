@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { Badge, Button, Checkbox, EmptyState, LoadingBlock, StatusNotice } from "@sdkwork/ui-pc-react";
-import { formatSdkworkPaymentCurrencyCny as formatSdkworkCommerceCurrencyCny } from "@sdkwork/payment-service";
+import { formatMoney } from "@sdkwork/utils/money";
 import { searchMallProducts } from "@sdkwork/mall-pc-search/search-service";
 import {
   createMallCheckoutQuote,
@@ -20,6 +20,10 @@ import {
   type MallCheckoutInvoiceForm,
   type MallCheckoutQuote,
 } from "../cart-service";
+
+function formatSdkworkCommerceCurrencyCny(value: number | null | undefined): string {
+  return formatMoney(value, { currency: "CNY", locale: "en-US", mode: "symbol" }) ?? "--";
+}
 
 interface CartItemSelection {
   selected: Set<string>;

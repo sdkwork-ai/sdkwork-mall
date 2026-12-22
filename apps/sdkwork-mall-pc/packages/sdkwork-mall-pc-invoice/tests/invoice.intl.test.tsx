@@ -117,6 +117,8 @@ describe("sdkwork-mall-pc-invoice intl", () => {
     ).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "\u5f00\u7968\u5386\u53f2" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "\u5168\u90e8" })).toBeInTheDocument();
+    expect(await screen.findByText("¥199.00")).toBeInTheDocument();
+    expect(screen.getAllByText("¥998.00").length).toBeGreaterThan(0);
 
     fireEvent.click(
       screen.getByRole("button", {

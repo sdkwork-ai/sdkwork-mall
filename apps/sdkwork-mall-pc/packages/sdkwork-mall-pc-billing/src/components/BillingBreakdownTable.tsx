@@ -1,6 +1,8 @@
 import { EmptyState } from "@sdkwork/ui-pc-react";
-import { formatSdkworkPaymentCurrencyCny as formatSdkworkCurrencyCny } from "@sdkwork/payment-service";
-import type { SdkworkBillingBreakdownRow } from "../billing";
+import {
+  formatSdkworkBillingCurrencyCny as formatSdkworkCurrencyCny,
+  type SdkworkBillingBreakdownRow,
+} from "../billing";
 import {
   createSdkworkBillingPanelStyle,
   createSdkworkBillingToneStyle,

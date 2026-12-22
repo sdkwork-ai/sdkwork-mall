@@ -23,7 +23,7 @@
  * official subpackage size limits.
  */
 import { createRequire } from "node:module";
-import { cpSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { allPagePaths } from "./app-pages.mjs";
@@ -422,6 +422,36 @@ function sharedSdkPlugin(specifiers) {
   };
 }
 
+/**
+ * Online-dev overlay: `pnpm prod --architecture mini-program` generates a
+ * session EnvConfig under the private state directory and routes the single
+ * `./runtime-env.generated` import to it. The committed generated module stays
+ * untouched and is never loaded by that session.
+ */
+function runtimeEnvOverlayPlugin() {
+  const overlay = process.env.SDKWORK_MALL_MP_RUNTIME_ENV_MODULE?.trim();
+  if (!overlay) {
+    return null;
+  }
+  const overlayPath = path.resolve(overlay);
+  if (!existsSync(overlayPath)) {
+    console.error(`[mall-mp] online-dev runtime module is missing: ${overlayPath}`);
+    process.exit(1);
+  }
+  const environmentModule = path.join(srcRoot, "bootstrap", "environment.ts");
+  return {
+    name: "sdkwork-mall-mp-runtime-env-overlay",
+    setup(build) {
+      build.onResolve({ filter: /^\.\/runtime-env\.generated$/ }, (args) => {
+        if (args.importer && path.resolve(args.importer) === environmentModule) {
+          return { path: overlayPath };
+        }
+        return undefined;
+      });
+    },
+  };
+}
+
 const commonBuildOptions = {
   bundle: true,
   format: "cjs",
@@ -470,13 +500,18 @@ if (runtimeResult.errors.length > 0) {
 }
 
 /** 2. Build the entries; `@sdkwork/*` imports become lookups in the runtime. */
+const runtimeEnvOverlay = runtimeEnvOverlayPlugin();
 const buildOptions = {
   ...commonBuildOptions,
   entryPoints,
   outbase: srcRoot,
   outdir: outRoot,
   loader: { ".png": "dataurl", ".jpg": "dataurl" },
-  plugins: [nodeBuiltinStub(), sharedSdkPlugin(sharedSpecifiers.map(([spec]) => spec))],
+  plugins: [
+    nodeBuiltinStub(),
+    sharedSdkPlugin(sharedSpecifiers.map(([spec]) => spec)),
+    ...(runtimeEnvOverlay === null ? [] : [runtimeEnvOverlay]),
+  ],
   banner: { js: GLOBAL_SHIMS + SHARED_ACCESS_SHIM },
   define: { __SDKWORK_MALL_MP_BUILD_ID__: JSON.stringify(BUILD_ID) },
 };

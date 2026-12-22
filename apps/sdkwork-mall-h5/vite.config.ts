@@ -1,6 +1,7 @@
 import { resolveViteEnvironment, resolveLucideReactEntry } from '../../../sdkwork-specs/tools/vite-runtime-profile.mjs';
 import { resolveBrowserDistOutDir } from '../../../sdkwork-specs/tools/browser-dist-layout.mjs';
 import { WORKSPACE_SOURCE_RESOLVE_EXTENSIONS } from '../../scripts/lib/workspace-source-resolution.mjs';
+import { projectOnlineDevRuntimeEnvDocument } from '../../scripts/lib/online-dev-runtime-env.mjs';
 
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
@@ -230,6 +231,13 @@ const STABLE_VENDOR_CHUNK_GROUPS = [
  * must never be embedded in a renderer (`IAM_CREDENTIAL_ENTRY_SPEC.md` §4).
  */
 function readProfilePublicApplicationAccessToken(mode: string): string | undefined {
+  const onlineDevToken = process.env.SDKWORK_ONLINE_DEV_ACCESS_TOKEN?.trim();
+  if (process.env.SDKWORK_ONLINE_DEV_API_ORIGIN?.trim() && onlineDevToken) {
+    // Online-dev sessions carry a verified OEM public application token. It is
+    // not a private operator credential; never fall back to the committed
+    // default-brand profile token when the session selected another OEM.
+    return onlineDevToken;
+  }
   const profilePath = path.join(appRoot, `.env.${mode}`);
   if (existsSync(profilePath)) {
     for (const line of readFileSync(profilePath, "utf8").split(/\r?\n/u)) {
@@ -317,17 +325,21 @@ export default defineConfig(({ mode, command }) => {
   // development handoff and refuse to boot. Builds keep the process-env fallback
   // because the canonical build runner injects the deployment identity there.
   const environment = resolveViteEnvironment(mode, command === "serve" ? {} : process.env);
+  const onlineDevDirect = Boolean(process.env.SDKWORK_ONLINE_DEV_API_ORIGIN?.trim())
+    && process.env.SDKWORK_ONLINE_DEV_SAME_ORIGIN_FANOUT !== "true";
   const appApiProxyTarget = resolveMallH5DevProxyTarget({
     configuredApiBaseUrl: env.VITE_SDKWORK_COMMERCE_H5_APP_API_BASE_URL,
     configuredSdkBaseUrl: env.VITE_SDKWORK_COMMERCE_H5_SDK_BASE_URL,
     env,
-    explicitTarget: process.env.SDKWORK_MALL_H5_DEV_APP_API_PROXY_TARGET,
+    explicitTarget: process.env.SDKWORK_DEV_API_PROXY_TARGET?.trim()
+      || process.env.SDKWORK_MALL_H5_DEV_APP_API_PROXY_TARGET,
   });
   const backendApiProxyTarget = resolveMallH5DevProxyTarget({
     configuredApiBaseUrl: env.VITE_SDKWORK_COMMERCE_H5_BACKEND_API_BASE_URL,
     configuredSdkBaseUrl: env.VITE_SDKWORK_COMMERCE_H5_SDK_BASE_URL,
     env,
-    explicitTarget: process.env.SDKWORK_MALL_H5_DEV_BACKEND_API_PROXY_TARGET,
+    explicitTarget: process.env.SDKWORK_DEV_API_PROXY_TARGET?.trim()
+      || process.env.SDKWORK_MALL_H5_DEV_BACKEND_API_PROXY_TARGET,
   });
 
   return {
@@ -362,8 +374,21 @@ export default defineConfig(({ mode, command }) => {
           const base = existsSync(path.resolve(import.meta.dirname, 'etc', 'browser')) ? 'etc/browser' : 'config/browser';
           const source = path.resolve(import.meta.dirname, base, `runtime-env.${profileId}.json`);
           try {
+            const document = JSON.parse(
+              readFileSync(source, 'utf8').replace(/^\uFEFF/u, ''),
+            ) as Record<string, unknown>;
+            const served = projectOnlineDevRuntimeEnvDocument(document, {
+              edgeOrigin: process.env.SDKWORK_ONLINE_DEV_API_ORIGIN ?? '',
+              sameOriginFanout: process.env.SDKWORK_ONLINE_DEV_SAME_ORIGIN_FANOUT === 'true',
+              rendererOrigin: `http://${req.headers.host ?? `127.0.0.1:${process.env.SDKWORK_DEV_PORT ?? 5176}`}`,
+              identity: {
+                SDKWORK_OEM: process.env.SDKWORK_ONLINE_DEV_OEM_KEY ?? '',
+                SDKWORK_OEM_DOMAIN: process.env.SDKWORK_ONLINE_DEV_OEM_DOMAIN ?? '',
+                SDKWORK_OEM_BINDING_SHA256: process.env.SDKWORK_ONLINE_DEV_OEM_BINDING_SHA256 ?? '',
+              },
+            });
             res.setHeader('Content-Type', 'application/json');
-            res.end(readFileSync(source, 'utf8'));
+            res.end(JSON.stringify(served));
           } catch {
             next();
           }
@@ -468,7 +493,15 @@ export default defineConfig(({ mode, command }) => {
   server: {
     host: "127.0.0.1",
     port: 5176,
-    proxy: {
+    // Editors and test runners create short-lived `<file>.tmpdir` trees; watching
+    // them can emit EBUSY on Windows and kill the dev server mid-session.
+    // Polling avoids native fs.watch EBUSY while another process holds a source file.
+    watch: {
+      usePolling: true,
+      interval: 500,
+      ignored: ["**/*.tmpdir/**", "**/coverage/**", "**/dist/**"],
+    },
+    proxy: onlineDevDirect ? undefined : {
       "/app/v3/api": {
         changeOrigin: true,
         target: appApiProxyTarget,

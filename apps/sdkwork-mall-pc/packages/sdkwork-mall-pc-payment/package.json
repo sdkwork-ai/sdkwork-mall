@@ -25,11 +25,13 @@
   },
   "dependencies": {
     "@sdkwork/appbase-pc-react": "workspace:*",
-    "@sdkwork/mall-pc-core": "workspace:*"
+    "@sdkwork/mall-pc-core": "workspace:*",
+    "@sdkwork/utils": "workspace:*"
   },
   "peerDependencies": {
     "@sdkwork/payment-service": "workspace:*",
     "@sdkwork/ui-pc-react": "workspace:*",
+    "@sdkwork/utils": "workspace:*",
     "react": ">=18.2.0 <20.0.0",
     "react-dom": ">=18.2.0 <20.0.0"
   },

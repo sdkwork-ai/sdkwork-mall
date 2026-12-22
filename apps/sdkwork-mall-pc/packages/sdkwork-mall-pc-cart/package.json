@@ -33,6 +33,7 @@
     "@sdkwork/mall-pc-core": "workspace:*",
     "@sdkwork/mall-pc-search": "workspace:*",
     "@sdkwork/ui-pc-react": "workspace:*",
+    "@sdkwork/utils": "workspace:*",
     "react": ">=18.2.0 <20.0.0",
     "react-router-dom": ">=6.0.0 <8.0.0"
   },
@@ -42,5 +43,8 @@
     "domain": "commerce",
     "capability": "cart",
     "status": "ready"
+  },
+  "dependencies": {
+    "@sdkwork/utils": "workspace:*"
   }
 }
